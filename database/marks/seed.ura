@@ -1,0 +1,17 @@
+fn seed() Status:
+    if mongoDb.count("marks") > 0:
+        return Status::ok()
+    rows Array<MarkDTO> = [
+        {id: 0, userId: 0, chatId: 0, messageId: 0, label: "return", quote: "Come back to this line."},
+        {id: 0, userId: 0, chatId: 0, messageId: 0, label: "hold", quote: "A quiet first sitting."},
+        {id: 0, userId: 0, chatId: 0, messageId: 0, label: "keep", quote: "Write this on the shelf."},
+        {id: 0, userId: 0, chatId: 0, messageId: 0, label: "lamp", quote: "The voice stayed local."}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("marks", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

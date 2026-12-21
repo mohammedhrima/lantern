@@ -1,0 +1,113 @@
+use "@/core"
+use "@/cstd"
+use "@/http"
+use "@/json"
+use "@/test"
+
+client Client = Client::tcp("127.0.0.1", 8092)
+
+fn fetch(path String) Promise<Reply>:
+    return client.get(path)
+
+fn send(path String, body Json) Promise<Reply>:
+    return client.post(path, body)
+
+fn alive() bool:
+    match fetch("/api/health"):
+        case ok(reply):
+            return (reply.status as i32) == 200
+        case fail(_):
+            return False
+        case pending():
+            return False
+    return False
+
+fn boot() Promise<Process>:
+    proc Process = match Process::new():
+                   case fail(e):
+                       return Promise::fail(e)
+                   case pending():
+                       return Promise::fail("fork pending\n")
+                   case ok(got):
+                       got
+    if proc.isChild():
+        match run("LD_LIBRARY_PATH=native:$LD_LIBRARY_PATH ./app >/tmp/lantern-test.log 2>&1"):
+            case fail(_):
+                exit(1)
+            case pending():
+                exit(1)
+            case ok(_):
+                exit(0)
+        exit(1)
+    for i in Range::new(0, 40):
+        if alive():
+            return Promise::ok(proc)
+        time::sleep(250)
+    proc.kill(cstd::SIGTERM)
+    return Promise::fail("server did not start on 8092\n")
+
+fn page(name String, path String, part String):
+    match fetch(path):
+        case fail(e):
+            test::fail(name, e.trim())
+        case pending():
+            test::fail(name, "pending")
+        case ok(reply):
+            test::holds(name, reply.body, part)
+
+started bool = False
+kid Process
+if not alive():
+    kid = match boot():
+          case fail(e):
+              io::err(e.chars())
+              return 1
+          case pending():
+              io::err("boot pending\n")
+              return 1
+          case ok(got):
+              got
+    started = True
+
+page("home", "/", "Lantern")
+page("health", "/api/health", "\"status\":\"ok\"")
+page("docs", "/docs", "API docs")
+page("docs-json", "/docs.json", "AuthDTO")
+page("volumes", "/api/volumes", "The Quiet Lamp")
+page("lamps", "/api/lamps", "Desk lamp")
+page("notes", "/api/notes", "Keep the lamp low.")
+page("tags", "/api/tags", "quiet")
+page("stats", "/api/stats", "\"volumes\"")
+
+stamp String = $"{time::now()}"
+email String = $"u{stamp}@lantern.local"
+signup Json = Json::object()
+signup.put("email", Json::text(email))
+signup.put("password", Json::text("password1"))
+match send("/api/auth/signup", signup):
+    case fail(e):
+        test::fail("signup", e.trim())
+    case pending():
+        test::fail("signup", "pending")
+    case ok(reply):
+        test::holds("signup", reply.body, "access_token")
+
+chat Json = Json::object()
+chat.put("query", Json::text("Say hello in one short sentence."))
+chat.put("chatId", Json::num(0))
+match send("/api/chat", chat):
+    case fail(e):
+        test::fail("guest-chat", e.trim())
+    case pending():
+        test::fail("guest-chat", "pending")
+    case ok(reply):
+        test::holds("guest-chat", reply.body, "response")
+
+if started:
+    kid.kill(cstd::SIGTERM)
+    match kid.wait():
+        case fail(_):
+        case pending():
+        case ok(_):
+
+return test::finish()

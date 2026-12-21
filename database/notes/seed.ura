@@ -1,0 +1,23 @@
+fn seed() Status:
+    if mongoDb.count("notes") > 0:
+        return Status::ok()
+    rows Array<NoteDTO> = [
+        {id: 0, userId: 0, volumeId: 1, kind: "margin", body: "The first line is a door.", pinned: 1},
+        {id: 0, userId: 0, volumeId: 1, kind: "quote", body: "Keep the lamp low.", pinned: 1},
+        {id: 0, userId: 0, volumeId: 2, kind: "margin", body: "Ask after the house is quiet.", pinned: 0},
+        {id: 0, userId: 0, volumeId: 3, kind: "index", body: "River pages turn slowly.", pinned: 0},
+        {id: 0, userId: 0, volumeId: 4, kind: "quote", body: "Thin paper still holds a mark.", pinned: 1},
+        {id: 0, userId: 0, volumeId: 5, kind: "index", body: "Rooms keep what they hear.", pinned: 0},
+        {id: 0, userId: 0, volumeId: 7, kind: "margin", body: "Write in the brass edge.", pinned: 0},
+        {id: 0, userId: 0, volumeId: 9, kind: "quote", body: "Begin at the well.", pinned: 1},
+        {id: 0, userId: 0, volumeId: 10, kind: "margin", body: "Leave the spine open.", pinned: 0},
+        {id: 0, userId: 0, volumeId: 12, kind: "index", body: "The house voice stays here.", pinned: 1}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("notes", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

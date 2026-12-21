@@ -1,0 +1,19 @@
+fn turnsOf(history Array<Message>, query String) Array<Turn>:
+    turns Array<Turn>
+    for i in Range::new(0, history.size):
+        row Message = history[i]
+        turn Turn
+        turn.role = row.role
+        turn.content = row.content
+        if turn.role.size == 0:
+            turn.role = "user"
+        turns.push(turn)
+    last Turn
+    last.role = "user"
+    last.content = query
+    turns.push(last)
+    return turns
+
+fn askChat(history Array<Message>, query String) Promise<String>:
+    mind Ai = Ai::ollama(OLLAMAHOST, OLLAMAPORT, OLLAMAMODEL)
+    return mind.chat(turnsOf(history, query))

@@ -1,0 +1,47 @@
+use "@/db"
+
+struct AppMigrate from Migrate:
+    fn createAll() Status:
+        if not self.add(users::create()):
+            return Status::fail(self.last)
+        if not self.add(sessions::create()):
+            return Status::fail(self.last)
+        if not self.add(chats::create()):
+            return Status::fail(self.last)
+        if not self.add(messages::create()):
+            return Status::fail(self.last)
+        if not self.add(volumes::create()):
+            return Status::fail(self.last)
+        if not self.add(lamps::create()):
+            return Status::fail(self.last)
+        if not self.add(notes::create()):
+            return Status::fail(self.last)
+        if not self.add(marks::create()):
+            return Status::fail(self.last)
+        if not self.add(tags::create()):
+            return Status::fail(self.last)
+        return Status::ok()
+
+    fn seedAll() Status:
+        if not self.add(volumes::seed()):
+            return Status::fail(self.last)
+        if not self.add(lamps::seed()):
+            return Status::fail(self.last)
+        if not self.add(notes::seed()):
+            return Status::fail(self.last)
+        if not self.add(marks::seed()):
+            return Status::fail(self.last)
+        if not self.add(tags::seed()):
+            return Status::fail(self.last)
+        return Status::ok()
+
+    fn run() Status:
+        if not self.add(self.createAll()):
+            return Status::fail(self.last)
+        if not self.add(self.seedAll()):
+            return Status::fail(self.last)
+        return Status::ok()
+
+fn migrateDb() Status:
+    job AppMigrate
+    return job.run()

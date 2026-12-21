@@ -1,0 +1,21 @@
+fn seed() Status:
+    if mongoDb.count("tags") > 0:
+        return Status::ok()
+    rows Array<TagDTO> = [
+        {id: 0, userId: 0, name: "quiet", hue: 42, kind: "mood"},
+        {id: 0, userId: 0, name: "night", hue: 220, kind: "time"},
+        {id: 0, userId: 0, name: "river", hue: 190, kind: "place"},
+        {id: 0, userId: 0, name: "margin", hue: 32, kind: "craft"},
+        {id: 0, userId: 0, name: "guest", hue: 12, kind: "visit"},
+        {id: 0, userId: 0, name: "shelf", hue: 48, kind: "keep"},
+        {id: 0, userId: 0, name: "lamp", hue: 36, kind: "room"},
+        {id: 0, userId: 0, name: "return", hue: 8, kind: "habit"}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("tags", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

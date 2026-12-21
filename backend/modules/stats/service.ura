@@ -1,0 +1,39 @@
+fn check() StatsDTO:
+    stats StatsDTO
+    nusers i32 = mongoDb.count("users")
+    if nusers < 0:
+        nusers = 0
+    stats.users = nusers
+    nsessions i32 = mongoDb.count("sessions")
+    if nsessions < 0:
+        nsessions = 0
+    stats.sessions = nsessions
+    nchats i32 = mongoDb.count("chats")
+    if nchats < 0:
+        nchats = 0
+    stats.chats = nchats
+    nmessages i32 = mongoDb.count("messages")
+    if nmessages < 0:
+        nmessages = 0
+    stats.messages = nmessages
+    nvolumes i32 = mongoDb.count("volumes")
+    if nvolumes < 0:
+        nvolumes = 0
+    stats.volumes = nvolumes
+    nlamps i32 = mongoDb.count("lamps")
+    if nlamps < 0:
+        nlamps = 0
+    stats.lamps = nlamps
+    nnotes i32 = mongoDb.count("notes")
+    if nnotes < 0:
+        nnotes = 0
+    stats.notes = nnotes
+    nmarks i32 = mongoDb.count("marks")
+    if nmarks < 0:
+        nmarks = 0
+    stats.marks = nmarks
+    ntags i32 = mongoDb.count("tags")
+    if ntags < 0:
+        ntags = 0
+    stats.tags = ntags
+    return stats

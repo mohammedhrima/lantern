@@ -1,0 +1,46 @@
+struct StatsDTO from DTO:
+    users i32
+    sessions i32
+    chats i32
+    messages i32
+    volumes i32
+    lamps i32
+    notes i32
+    marks i32
+    tags i32
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("users", Json::num(self.users as i64))
+        node.put("sessions", Json::num(self.sessions as i64))
+        node.put("chats", Json::num(self.chats as i64))
+        node.put("messages", Json::num(self.messages as i64))
+        node.put("volumes", Json::num(self.volumes as i64))
+        node.put("lamps", Json::num(self.lamps as i64))
+        node.put("notes", Json::num(self.notes as i64))
+        node.put("marks", Json::num(self.marks as i64))
+        node.put("tags", Json::num(self.tags as i64))
+        return node
+
+    pub fn fromRow(row Strings) StatsDTO:
+        return {
+            users: row[0].to<i32>(),
+            sessions: row[1].to<i32>(),
+            chats: row[2].to<i32>(),
+            messages: row[3].to<i32>(),
+            volumes: row[4].to<i32>(),
+            lamps: row[5].to<i32>(),
+            notes: row[6].to<i32>(),
+            marks: row[7].to<i32>(),
+            tags: row[8].to<i32>()
+        }
+operator = (left &StatsDTO, right &StatsDTO):
+    left.users = right.users
+    left.sessions = right.sessions
+    left.chats = right.chats
+    left.messages = right.messages
+    left.volumes = right.volumes
+    left.lamps = right.lamps
+    left.notes = right.notes
+    left.marks = right.marks
+    left.tags = right.tags

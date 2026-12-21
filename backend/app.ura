@@ -1,0 +1,47 @@
+use "@/core"
+use "@/http"
+use "@/json"
+use "@/orm"
+use "@/mongo"
+use "@/ai"
+
+use "./settings/settings"
+use "../database"
+use "./shared"
+use "./modules/brain"
+use "./modules/health"
+use "./modules/auth"
+use "./modules/chats"
+use "./modules/volume"
+use "./modules/lamp"
+use "./modules/note"
+use "./modules/mark"
+use "./modules/tag"
+use "./modules/stats"
+
+match setup(DBPATH):
+    case fail(e):
+        io::err(e.chars())
+        return 1
+
+app Http
+app = app.mount(
+    health::routes(),
+    auth::routes(),
+    talk::routes(),
+    volume::routes(),
+    lamp::routes(),
+    note::routes(),
+    mark::routes(),
+    tag::routes(),
+    stats::routes()
+).fallback(serveUi)
+
+match app.listen(PORT):
+    case fail(e):
+        io::err(e.chars())
+        closeStore()
+        return 1
+
+closeStore()
+return 0

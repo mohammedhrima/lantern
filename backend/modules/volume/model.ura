@@ -1,0 +1,81 @@
+struct Volume from DTO:
+    id i32
+    userId i32
+    slug String
+    title String
+    author String
+    year i32
+    pages i32
+    room String
+    status String
+    tone String
+    blurb String
+    about String
+    rating i32
+
+    use "./repo"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("slug", Json::text(self.slug))
+        node.put("title", Json::text(self.title))
+        node.put("author", Json::text(self.author))
+        node.put("year", Json::num(self.year as i64))
+        node.put("pages", Json::num(self.pages as i64))
+        node.put("room", Json::text(self.room))
+        node.put("status", Json::text(self.status))
+        node.put("tone", Json::text(self.tone))
+        node.put("blurb", Json::text(self.blurb))
+        node.put("about", Json::text(self.about))
+        node.put("rating", Json::num(self.rating as i64))
+        return node
+
+    pub fn fromJson(doc Json) Volume:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            slug: doc.textAt("slug"),
+            title: doc.textAt("title"),
+            author: doc.textAt("author"),
+            year: doc.numAt("year"),
+            pages: doc.numAt("pages"),
+            room: doc.textAt("room"),
+            status: doc.textAt("status"),
+            tone: doc.textAt("tone"),
+            blurb: doc.textAt("blurb"),
+            about: doc.textAt("about"),
+            rating: doc.numAt("rating")
+        }
+
+    pub fn fromRow(row Strings) Volume:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            slug: row[2],
+            title: row[3],
+            author: row[4],
+            year: row[5].to<i32>(),
+            pages: row[6].to<i32>(),
+            room: row[7],
+            status: row[8],
+            tone: row[9],
+            blurb: row[10],
+            about: row[11],
+            rating: row[12].to<i32>()
+        }
+operator = (left &Volume, right &Volume):
+    left.id = right.id
+    left.userId = right.userId
+    left.slug = right.slug
+    left.title = right.title
+    left.author = right.author
+    left.year = right.year
+    left.pages = right.pages
+    left.room = right.room
+    left.status = right.status
+    left.tone = right.tone
+    left.blurb = right.blurb
+    left.about = right.about
+    left.rating = right.rating

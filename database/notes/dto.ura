@@ -1,0 +1,24 @@
+struct NoteDTO:
+    id i32
+    userId i32
+    volumeId i32
+    kind String
+    body String
+    pinned i32
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("volumeId", Json::num(self.volumeId as i64))
+        node.put("kind", Json::text(self.kind))
+        node.put("body", Json::text(self.body))
+        node.put("pinned", Json::num(self.pinned as i64))
+        return node
+
+operator = (left &NoteDTO, right &NoteDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.volumeId = right.volumeId
+    left.kind = right.kind
+    left.body = right.body
+    left.pinned = right.pinned

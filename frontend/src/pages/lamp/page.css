@@ -1,0 +1,53 @@
+.lamp-page { padding: 3.4rem 0 0; }
+.page-hero h1 {
+  margin: 0 0 0.8rem;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  max-width: 12ch;
+}
+.lamp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1.6rem 0 0.4rem;
+}
+.lamp-card {
+  margin: 0;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+}
+.lamp-card h2 { margin: 0 0 0.45rem; font-size: 1.45rem; }
+.lamp-card .lead { margin: 0 0 0.35rem; }
+.split {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 2.2rem;
+  align-items: center;
+  padding: 3.4rem 0 1rem;
+}
+.split-photo {
+  border-radius: 32px;
+  overflow: hidden;
+  min-height: 420px;
+  box-shadow: var(--shadow);
+}
+.split-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 420px;
+}
+.split h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0 0 1.2rem;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+}
+@media (max-width: 860px) {
+  .split, .lamp-grid { grid-template-columns: 1fr; }
+}

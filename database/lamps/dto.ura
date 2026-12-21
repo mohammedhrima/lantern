@@ -1,0 +1,33 @@
+struct LampDTO:
+    id i32
+    userId i32
+    name String
+    model String
+    temperature i32
+    contextChars i32
+    voice String
+    notes String
+    room String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("name", Json::text(self.name))
+        node.put("model", Json::text(self.model))
+        node.put("temperature", Json::num(self.temperature as i64))
+        node.put("contextChars", Json::num(self.contextChars as i64))
+        node.put("voice", Json::text(self.voice))
+        node.put("notes", Json::text(self.notes))
+        node.put("room", Json::text(self.room))
+        return node
+
+operator = (left &LampDTO, right &LampDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.name = right.name
+    left.model = right.model
+    left.temperature = right.temperature
+    left.contextChars = right.contextChars
+    left.voice = right.voice
+    left.notes = right.notes
+    left.room = right.room

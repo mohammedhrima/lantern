@@ -1,0 +1,31 @@
+pub fn all() Promise<Array<Note>>:
+    doc Json = match mongoDb.find("notes", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Note>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("notes want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Note = Note::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(
+    userId i32,
+    volumeId i32,
+    kind String,
+    body String,
+    pinned i32
+) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("volumeId", Json::num(volumeId as i64))
+    doc.put("kind", Json::text(kind))
+    doc.put("body", Json::text(body))
+    doc.put("pinned", Json::num(pinned as i64))
+    return mongoDb.put("notes", doc)

@@ -1,0 +1,21 @@
+struct TagDTO:
+    id i32
+    userId i32
+    name String
+    hue i32
+    kind String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("name", Json::text(self.name))
+        node.put("hue", Json::num(self.hue as i64))
+        node.put("kind", Json::text(self.kind))
+        return node
+
+operator = (left &TagDTO, right &TagDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.name = right.name
+    left.hue = right.hue
+    left.kind = right.kind

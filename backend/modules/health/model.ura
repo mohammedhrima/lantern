@@ -1,0 +1,26 @@
+struct HealthDTO from DTO:
+    status String
+    model String
+    volumes i32
+    lamps i32
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("status", Json::text(self.status))
+        node.put("model", Json::text(self.model))
+        node.put("volumes", Json::num(self.volumes as i64))
+        node.put("lamps", Json::num(self.lamps as i64))
+        return node
+
+    pub fn fromRow(row Strings) HealthDTO:
+        return {
+            status: row[0],
+            model: row[1],
+            volumes: row[2].to<i32>(),
+            lamps: row[3].to<i32>()
+        }
+operator = (left &HealthDTO, right &HealthDTO):
+    left.status = right.status
+    left.model = right.model
+    left.volumes = right.volumes
+    left.lamps = right.lamps

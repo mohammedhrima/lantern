@@ -1,0 +1,25 @@
+fn seed() Status:
+    if mongoDb.count("volumes") > 0:
+        return Status::ok()
+    rows Array<VolumeDTO> = [
+        {id: 0, userId: 0, slug: "quiet-lamp", title: "The Quiet Lamp", author: "Mira Sol", year: 1912, pages: 240, room: "reading room", status: "catalog", tone: "gold", blurb: "A lamp that waits.", about: "Notes on sitting still with a page.", rating: 5},
+        {id: 0, userId: 0, slug: "night-desk", title: "Night Desk", author: "Jules Park", year: 1934, pages: 188, room: "desk", status: "catalog", tone: "ink", blurb: "Work after the house is quiet.", about: "A short book of evening questions.", rating: 4},
+        {id: 0, userId: 0, slug: "river-notes", title: "River Notes", author: "Amina Cole", year: 1951, pages: 312, room: "window", status: "catalog", tone: "tide", blurb: "Pages that move like water.", about: "Observations from a riverside table.", rating: 4},
+        {id: 0, userId: 0, slug: "paper-moon", title: "Paper Moon", author: "Noor Elahi", year: 1968, pages: 156, room: "shelf", status: "catalog", tone: "cream", blurb: "Thin paper, long memory.", about: "A pocket volume of marked lines.", rating: 3},
+        {id: 0, userId: 0, slug: "cedar-index", title: "Cedar Index", author: "Ren Ito", year: 1977, pages: 420, room: "archive", status: "catalog", tone: "clay", blurb: "An index of rooms and voices.", about: "How a house keeps what it hears.", rating: 5},
+        {id: 0, userId: 0, slug: "low-tide", title: "Low Tide Letters", author: "Eden Walsh", year: 1984, pages: 204, room: "hall", status: "catalog", tone: "pine", blurb: "Letters left on a sill.", about: "Guest notes that almost stayed.", rating: 3},
+        {id: 0, userId: 0, slug: "brass-margin", title: "Brass Margin", author: "Lina Hart", year: 1991, pages: 276, room: "margin", status: "catalog", tone: "brass", blurb: "The edge of the page matters.", about: "A study of notes in the margin.", rating: 4},
+        {id: 0, userId: 0, slug: "winter-shelf", title: "Winter Shelf", author: "Omar Said", year: 1998, pages: 198, room: "loft", status: "catalog", tone: "frost", blurb: "Books kept through the cold.", about: "A seasonal catalog of returns.", rating: 4},
+        {id: 0, userId: 0, slug: "ink-well", title: "The Ink Well", author: "Sofia Marin", year: 2004, pages: 164, room: "desk", status: "catalog", tone: "ink", blurb: "Where a question begins.", about: "A primer for the first sitting.", rating: 5},
+        {id: 0, userId: 0, slug: "open-spine", title: "Open Spine", author: "Theo Lang", year: 2011, pages: 332, room: "shelf", status: "catalog", tone: "gold", blurb: "A book left open on purpose.", about: "How to return to a marked page.", rating: 4},
+        {id: 0, userId: 0, slug: "guest-leaf", title: "Guest Leaf", author: "Priya Shah", year: 2016, pages: 128, room: "room", status: "catalog", tone: "cream", blurb: "A sitting that does not stay.", about: "The quiet bargain of a visit.", rating: 3},
+        {id: 0, userId: 0, slug: "house-voice", title: "House Voice", author: "Kenji Mori", year: 2021, pages: 288, room: "lamp", status: "catalog", tone: "tide", blurb: "A voice that never leaves.", about: "Local answers and kept threads.", rating: 5}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("volumes", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

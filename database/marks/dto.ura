@@ -1,0 +1,24 @@
+struct MarkDTO:
+    id i32
+    userId i32
+    chatId i32
+    messageId i32
+    label String
+    quote String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("chatId", Json::num(self.chatId as i64))
+        node.put("messageId", Json::num(self.messageId as i64))
+        node.put("label", Json::text(self.label))
+        node.put("quote", Json::text(self.quote))
+        return node
+
+operator = (left &MarkDTO, right &MarkDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.chatId = right.chatId
+    left.messageId = right.messageId
+    left.label = right.label
+    left.quote = right.quote

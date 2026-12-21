@@ -1,0 +1,19 @@
+fn seed() Status:
+    if mongoDb.count("lamps") > 0:
+        return Status::ok()
+    rows Array<LampDTO> = [
+        {id: 0, userId: 0, name: "Desk lamp", model: "q:latest", temperature: 42, contextChars: 4000, voice: "low", notes: "Warm light for a first question.", room: "desk"},
+        {id: 0, userId: 0, name: "Window lamp", model: "q:latest", temperature: 36, contextChars: 3200, voice: "soft", notes: "Daylight sitting by the glass.", room: "window"},
+        {id: 0, userId: 0, name: "Hall lamp", model: "q:latest", temperature: 28, contextChars: 2400, voice: "quiet", notes: "A short reply for a passing thought.", room: "hall"},
+        {id: 0, userId: 0, name: "Shelf lamp", model: "q:latest", temperature: 48, contextChars: 5200, voice: "deep", notes: "Longer answers for a kept book.", room: "shelf"},
+        {id: 0, userId: 0, name: "Loft lamp", model: "q:latest", temperature: 33, contextChars: 2800, voice: "even", notes: "Night reading above the room.", room: "loft"},
+        {id: 0, userId: 0, name: "Guest lamp", model: "q:latest", temperature: 30, contextChars: 2000, voice: "brief", notes: "A visiting voice that forgets.", room: "room"}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("lamps", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

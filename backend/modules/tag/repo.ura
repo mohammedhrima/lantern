@@ -1,0 +1,29 @@
+pub fn all() Promise<Array<Tag>>:
+    doc Json = match mongoDb.find("tags", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Tag>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("tags want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Tag = Tag::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(
+    userId i32,
+    name String,
+    hue i32,
+    kind String
+) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("name", Json::text(name))
+    doc.put("hue", Json::num(hue as i64))
+    doc.put("kind", Json::text(kind))
+    return mongoDb.put("tags", doc)

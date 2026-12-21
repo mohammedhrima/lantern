@@ -1,0 +1,5 @@
+use "./dto"
+
+mod lamps:
+    use "./schema"
+    use "./seed"

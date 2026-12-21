@@ -1,0 +1,45 @@
+pub fn all() Promise<Array<Volume>>:
+    doc Json = match mongoDb.find("volumes", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Volume>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("volumes want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Volume = Volume::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(
+    userId i32,
+    slug String,
+    title String,
+    author String,
+    year i32,
+    pages i32,
+    room String,
+    status String,
+    tone String,
+    blurb String,
+    about String,
+    rating i32
+) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("slug", Json::text(slug))
+    doc.put("title", Json::text(title))
+    doc.put("author", Json::text(author))
+    doc.put("year", Json::num(year as i64))
+    doc.put("pages", Json::num(pages as i64))
+    doc.put("room", Json::text(room))
+    doc.put("status", Json::text(status))
+    doc.put("tone", Json::text(tone))
+    doc.put("blurb", Json::text(blurb))
+    doc.put("about", Json::text(about))
+    doc.put("rating", Json::num(rating as i64))
+    return mongoDb.put("volumes", doc)

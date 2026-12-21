@@ -1,0 +1,11 @@
+fn check() HealthDTO:
+    health HealthDTO
+    health.status = "ok"
+    health.model = OLLAMAMODEL
+    health.volumes = mongoDb.count("volumes")
+    health.lamps = mongoDb.count("lamps")
+    if health.volumes < 0:
+        health.volumes = 0
+    if health.lamps < 0:
+        health.lamps = 0
+    return health

@@ -1,0 +1,37 @@
+pub fn all() Promise<Array<Lamp>>:
+    doc Json = match mongoDb.find("lamps", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Lamp>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("lamps want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Lamp = Lamp::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(
+    userId i32,
+    name String,
+    model String,
+    temperature i32,
+    contextChars i32,
+    voice String,
+    notes String,
+    room String
+) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("name", Json::text(name))
+    doc.put("model", Json::text(model))
+    doc.put("temperature", Json::num(temperature as i64))
+    doc.put("contextChars", Json::num(contextChars as i64))
+    doc.put("voice", Json::text(voice))
+    doc.put("notes", Json::text(notes))
+    doc.put("room", Json::text(room))
+    return mongoDb.put("lamps", doc)

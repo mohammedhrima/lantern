@@ -1,0 +1,117 @@
+fn routes() Http:
+    app Http
+
+    app.get("/api/notes", req &Request) Response:
+        rows Array<Note> = match listNotes(viewerId(req)):
+                           case fail(e):
+                               fail JsonReply = JsonReply::fail(e.trim())
+                               return Response::internalError().reply(&fail)
+                           case pending():
+                               fail JsonReply = JsonReply::fail("pending")
+                               return Response::internalError().reply(&fail)
+                           case ok(got):
+                               got
+        return Response::ok().json(jsonList<Note>(rows))
+
+    app.docList<Note>("/api/notes")
+
+    app.get("/api/notes/:id", req &Request) Response:
+        id i32 = req.param("id").to<i32>()
+        row Note = match findNote(viewerId(req), id):
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::notFound().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        return Response::ok().json(row.json())
+
+    empty Json = Json::object()
+    sample Note
+    app.doc("GET", "/api/notes/:id", "", "Note", empty, sample.json())
+
+    app.post("/api/notes", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        doc Json = match req.doc():
+                   case fail(e):
+                       fail JsonReply = JsonReply::fail(e.trim())
+                       return Response::badRequest().reply(&fail)
+                   case pending():
+                       fail JsonReply = JsonReply::fail("pending")
+                       return Response::internalError().reply(&fail)
+                   case ok(got):
+                       got
+        body Note = Note::fromJson(doc)
+        if body.body.trim().size == 0:
+            fail JsonReply = JsonReply::fail("need a title")
+            return Response::badRequest().reply(&fail)
+        match Note::add(user.id, body.volumeId, body.kind, body.body, body.pinned):
+            case fail(e):
+                fail JsonReply = JsonReply::fail(e.trim())
+                return Response::internalError().reply(&fail)
+            case pending():
+                fail JsonReply = JsonReply::fail("pending")
+                return Response::internalError().reply(&fail)
+            case ok():
+        made Note = match lastNote():
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::internalError().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        return Response::ok().json(made.json())
+
+    app.doc("POST", "/api/notes", "Note", "Note", sample.json(), sample.json())
+
+    app.delete("/api/notes/:id", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        id i32 = req.param("id").to<i32>()
+        row Note = match findNote(user.id, id):
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::notFound().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        if row.userId != user.id:
+            fail JsonReply = JsonReply::fail("house rows stay")
+            return Response::badRequest().reply(&fail)
+        cut Json = Json::object()
+        cut.put("id", Json::num(id as i64))
+        cut.put("userId", Json::num(user.id as i64))
+        match mongoDb.drop("notes", cut):
+            case fail(e):
+                fail JsonReply = JsonReply::fail(e.trim())
+                return Response::internalError().reply(&fail)
+            case pending():
+                fail JsonReply = JsonReply::fail("pending")
+                return Response::internalError().reply(&fail)
+            case ok():
+        ok JsonReply = JsonReply::ok()
+        return Response::ok().reply(&ok)
+
+    okDoc Json = Json::object()
+    okDoc.put("ok", Json::flag(True))
+    app.doc("DELETE", "/api/notes/:id", "", "JsonReply", empty, okDoc)
+    return app

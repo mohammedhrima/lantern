@@ -1,0 +1,61 @@
+struct Lamp from DTO:
+    id i32
+    userId i32
+    name String
+    model String
+    temperature i32
+    contextChars i32
+    voice String
+    notes String
+    room String
+
+    use "./repo"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("name", Json::text(self.name))
+        node.put("model", Json::text(self.model))
+        node.put("temperature", Json::num(self.temperature as i64))
+        node.put("contextChars", Json::num(self.contextChars as i64))
+        node.put("voice", Json::text(self.voice))
+        node.put("notes", Json::text(self.notes))
+        node.put("room", Json::text(self.room))
+        return node
+
+    pub fn fromJson(doc Json) Lamp:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            name: doc.textAt("name"),
+            model: doc.textAt("model"),
+            temperature: doc.numAt("temperature"),
+            contextChars: doc.numAt("contextChars"),
+            voice: doc.textAt("voice"),
+            notes: doc.textAt("notes"),
+            room: doc.textAt("room")
+        }
+
+    pub fn fromRow(row Strings) Lamp:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            name: row[2],
+            model: row[3],
+            temperature: row[4].to<i32>(),
+            contextChars: row[5].to<i32>(),
+            voice: row[6],
+            notes: row[7],
+            room: row[8]
+        }
+operator = (left &Lamp, right &Lamp):
+    left.id = right.id
+    left.userId = right.userId
+    left.name = right.name
+    left.model = right.model
+    left.temperature = right.temperature
+    left.contextChars = right.contextChars
+    left.voice = right.voice
+    left.notes = right.notes
+    left.room = right.room
