@@ -4,6 +4,7 @@ use "@/json"
 use "@/orm"
 use "@/mongo"
 use "@/ai"
+use "@/docker"
 
 use "./settings/settings"
 use "../database"
@@ -23,6 +24,18 @@ match setup(DBPATH):
     case fail(e):
         io::err(e.chars())
         return 1
+
+match mind::wakeMind():
+    case fail(e):
+        io::err(e.chars())
+        closeStore()
+        return 1
+    case pending():
+        io::err("ai: docker pending\n")
+        closeStore()
+        return 1
+    case ok():
+
 
 app Http
 app = app.mount(

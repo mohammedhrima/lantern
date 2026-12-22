@@ -1,4 +1,4 @@
-struct Note from DTO:
+struct Note from Orm::DTO:
     id i32
     userId i32
     volumeId i32

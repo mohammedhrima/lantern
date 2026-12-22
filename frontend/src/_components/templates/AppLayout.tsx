@@ -11,10 +11,7 @@ function AppLayout(_props: { children?: unknown }, children: unknown) {
       <header className={`top ${chrome.menu ? "open" : ""}`}>
         <a className="logo" href="/">
           <Mark letter="L" />
-          <span>
-            Lantern
-            <small>a quiet local room</small>
-          </span>
+          <span>Lantern</span>
         </a>
         <button
           className="burger"
@@ -26,19 +23,12 @@ function AppLayout(_props: { children?: unknown }, children: unknown) {
           <span></span>
         </button>
         <nav className="nav">
-          <a className={chrome.homeOn ? "on" : ""} href="/">Home</a>
           <a className={chrome.chatOn ? "on" : ""} href="/chat">Room</a>
           <a className={chrome.shelfOn ? "on" : ""} href="/shelf">Shelf</a>
-          <a className={chrome.lampOn ? "on" : ""} href="/lamp">Lamp</a>
-          <a className={chrome.accountOn ? "on" : ""} href="/account">Account</a>
         </nav>
         <div className="who">
-          <span className="lamp-chip">{chrome.chip}</span>
-          <ButtonLink className="top-cta" href="/chat">Open the room</ButtonLink>
           {chrome.signed ? (
-            <a className={chrome.accountOn ? "account-link on" : "account-link"} href="/account">
-              {chrome.email || "Account"}
-            </a>
+            <ButtonLink href="/account" variant="outline">{chrome.email || "Account"}</ButtonLink>
           ) : (
             <ButtonLink href="/login" variant="outline">Sign in</ButtonLink>
           )}
@@ -46,17 +36,7 @@ function AppLayout(_props: { children?: unknown }, children: unknown) {
       </header>
       <div className="page" key={chrome.path}>{children}</div>
       <footer className="foot">
-        <div>
-          <p className="logo-mini">Lantern</p>
-          <p>A lamp, a page, and a local voice that stays on this machine.</p>
-        </div>
-        <div className="foot-links">
-          <a href="/chat">Open the room</a>
-          <a href="/shelf">Open the shelf</a>
-          <a href="/lamp">The lamp</a>
-          <a href="/account">Account</a>
-        </div>
-        <p className="foot-note">Ura · UraJS · MongoDB</p>
+        <p>Lantern. Local chat on this machine.</p>
       </footer>
     </div>
   );

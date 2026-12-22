@@ -1,4 +1,4 @@
-struct Lamp from DTO:
+struct Lamp from Orm::DTO:
     id i32
     userId i32
     name String

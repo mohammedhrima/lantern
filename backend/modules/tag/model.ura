@@ -1,4 +1,4 @@
-struct Tag from DTO:
+struct Tag from Orm::DTO:
     id i32
     userId i32
     name String

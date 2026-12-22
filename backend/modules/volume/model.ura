@@ -1,4 +1,4 @@
-struct Volume from DTO:
+struct Volume from Orm::DTO:
     id i32
     userId i32
     slug String

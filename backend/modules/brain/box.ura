@@ -1,0 +1,57 @@
+use "@/core"
+use "@/docker"
+
+fn mindOpen() bool:
+    addr Address = match Address::new(OLLAMAHOST, OLLAMAPORT):
+                   case fail(why): return False
+                   case pending(): return False
+                   case ok(value): value
+
+    sock Socket = match Socket::new():
+                  case fail(why): return False
+                  case pending(): return False
+                  case ok(value): value
+
+    opened bool = False
+    match sock.connect(&addr):
+        case fail(why):
+            opened = False
+        case pending():
+            opened = False
+        case ok():
+            opened = True
+    sock.close()
+    return opened
+
+fn wakeMind() Status:
+    if mindOpen():
+        return Status::ok()
+
+    box Docker::Container = Docker::Container::new()
+    box.image = OLLAMAIMAGE
+    box.name = OLLAMABOX
+    box.port(OLLAMAPORT, 11434)
+
+    started Status = box.start()
+    match started:
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("docker: start pending\n")
+        case ok():
+
+    ready Status = box.ready()
+    match ready:
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("docker: ready pending\n")
+        case ok():
+
+    pulled String = match box.exec($"ollama pull {OLLAMAMODEL}"):
+                    case fail(e):   return Status::fail(e)
+                    case pending(): return Status::fail("ai: pull pending\n")
+                    case ok(got):   got
+    if pulled.size == 0:
+        return Status::fail("ai: pull returned nothing\n")
+    return Status::ok()

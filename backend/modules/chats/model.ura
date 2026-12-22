@@ -1,4 +1,4 @@
-struct Chat from DTO:
+struct Chat from Orm::DTO:
     id i32
     userId i32
     title String
@@ -58,7 +58,7 @@ operator = (left &Chat, right &Chat):
     left.volumeId = right.volumeId
     left.updatedAt = right.updatedAt
 
-struct TitleDTO from DTO:
+struct TitleDTO from Orm::DTO:
     title String
 
     fn json() Json:
@@ -74,7 +74,7 @@ struct TitleDTO from DTO:
 operator = (left &TitleDTO, right &TitleDTO):
     left.title = right.title
 
-struct AskDTO from DTO:
+struct AskDTO from Orm::DTO:
     query String
     chatId i32
     history Array<Message>
@@ -95,7 +95,7 @@ struct AskDTO from DTO:
     pub fn fromJson(doc Json) AskDTO:
         rows Array<Message>
         list Json = doc.field("history")
-        if list.kind == JsonKind::LIST:
+        if list.kind == Json::JsonKind::LIST:
             for i in Range::new(0, list.list.size):
                 item Json = list.at(i)
                 row Message = Message::fromJson(item)
@@ -113,7 +113,7 @@ operator = (left &AskDTO, right &AskDTO):
     left.chatId = right.chatId
     left.history = right.history
 
-struct ReplyDTO from DTO:
+struct ReplyDTO from Orm::DTO:
     response String
     chatId i32
 
@@ -133,7 +133,7 @@ operator = (left &ReplyDTO, right &ReplyDTO):
     left.response = right.response
     left.chatId = right.chatId
 
-struct History from DTO:
+struct History from Orm::DTO:
     messages Array<Message>
 
     fn json() Json:

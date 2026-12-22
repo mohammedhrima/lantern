@@ -16,14 +16,10 @@ function ThreadShelf(props: ThreadShelfProps) {
     <div>
       <ura-if cond={!props.signed}>
         <div className="shelf-empty">
-          <EmptyState
-            kicker="Guest"
-            title="The shelf waits for a keeper."
-            text="A guest sitting stays in the room. Sign in and each thread is written down as a book you can return to."
-          />
-          <div className="hero-actions">
+          <EmptyState title="Sign in to keep threads." />
+          <div className="shelf-actions">
             <ButtonLink href="/login">Sign in</ButtonLink>
-            <ButtonLink href="/chat" variant="outline">Sit as a guest</ButtonLink>
+            <a className="shelf-back" href="/chat">Back to the room</a>
           </div>
         </div>
       </ura-if>
@@ -32,28 +28,21 @@ function ThreadShelf(props: ThreadShelfProps) {
       </ura-if>
       <ura-if cond={props.signed && !props.loading && props.list.length === 0}>
         <div className="shelf-empty">
-          <EmptyState
-            kicker="Empty shelf"
-            title="No threads kept yet."
-            text="Open the room, write a first line, and the sitting will appear here as a marked book."
-          />
-          <ButtonLink href="/chat">Start a page</ButtonLink>
+          <EmptyState title="No saved threads yet." />
+          <ButtonLink href="/chat">Start</ButtonLink>
         </div>
       </ura-if>
       <ura-if cond={!!props.flash}>
         <p className="lead">{props.flash}</p>
       </ura-if>
-      <div className="shelf-grid">
+      <div className="shelf-list">
         <ura-loop on={props.list} by="id">
-          {(chat: Chat, index: number) => (
-            <article className="shelf-book" data-reveal>
-              <span className="shelf-spine"></span>
-              <p className="kicker">Volume {index + 1}</p>
+          {(chat: Chat) => (
+            <article className="shelf-row">
               <h2>{chat.title}</h2>
-              <p className="lead">Kept on this machine. Open the page to continue the sitting.</p>
               <div className="shelf-actions">
-                <ButtonLink href={`/chat?thread=${chat.id}`}>Open the page</ButtonLink>
-                <Button variant="ghost" onclick={() => props.onClose(chat.id)}>Close the book</Button>
+                <ButtonLink href={`/chat?thread=${chat.id}`}>Open</ButtonLink>
+                <Button variant="ghost" onclick={() => props.onClose(chat.id)}>Delete</Button>
               </div>
             </article>
           )}

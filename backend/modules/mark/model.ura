@@ -1,4 +1,4 @@
-struct Mark from DTO:
+struct Mark from Orm::DTO:
     id i32
     userId i32
     chatId i32

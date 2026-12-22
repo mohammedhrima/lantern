@@ -20,12 +20,12 @@ type AuthCardProps = {
 function AuthCard(props: AuthCardProps) {
   return (
     <Card className="auth-card">
-      <Input label="Email" value={props.email} placeholder="you@house.local" oninput={props.onEmail} />
+      <Input label="Email" value={props.email} placeholder="Email" oninput={props.onEmail} />
       <Input
         label="Password"
         type="password"
         value={props.password}
-        placeholder="a quiet password"
+        placeholder="Password"
         oninput={props.onPassword}
       />
       <Button onclick={props.onSubmit} disabled={props.waiting}>

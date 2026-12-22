@@ -26,11 +26,13 @@ function ChatThread(props: ChatThreadProps) {
     <section className="thread">
       <div className="thread-head">
         <h1>{props.heading}</h1>
-        <p>{props.hint}</p>
+        <ura-if cond={!!props.hint}>
+          <p>{props.hint}</p>
+        </ura-if>
       </div>
       <div className="bubbles">
         <ura-if cond={!!props.loading && props.rows.length === 0}>
-          <EmptyState kicker="Lantern" title="Opening the page…" text="The last lines are coming back to the room." />
+          <EmptyState title="Opening…" />
         </ura-if>
         <ura-if cond={!props.loading && props.rows.length === 0 && !props.waiting && !props.pending}>
           <EmptyState kicker="Lantern" title={props.emptyTitle} text={props.emptyText} />

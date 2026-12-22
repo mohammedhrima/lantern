@@ -59,15 +59,6 @@ button, input, textarea, select { font: inherit; }
   text-decoration: none;
   font: var(--font-semibold) 1.15rem / 1 var(--font-display);
 }
-.logo small {
-  display: block;
-  margin-top: 3px;
-  font: var(--font-regular) 0.68rem / 1 var(--font-sans);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-  white-space: nowrap;
-}
 .nav {
   display: flex;
   justify-content: center;
@@ -103,32 +94,16 @@ button, input, textarea, select { font: inherit; }
   align-items: center;
   align-self: center;
   justify-content: flex-end;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: 0.7rem 0;
 }
-.lamp-chip {
-  padding: 0.35rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
-  border-radius: var(--radius-full);
-  color: var(--primary);
-  font-size: var(--text-xs);
-  letter-spacing: .08em;
-  text-transform: uppercase;
+.who .btn {
+  min-height: 2.35rem;
+  padding: 0 1rem;
   white-space: nowrap;
-}
-.account-link {
-  text-decoration: none;
   max-width: 12rem;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--muted-foreground);
-  background: transparent;
-}
-.account-link:hover,
-.account-link.on {
-  color: var(--foreground);
-  background: transparent;
 }
 a.btn-solid,
 .card a.btn-solid,
@@ -165,14 +140,12 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: var(--font-semibold)
 .lead { color: var(--muted-foreground); max-width: 38rem; }
 
 .foot {
-  margin-top: 4rem;
-  padding: 2.4rem 4vw 2rem;
+  margin-top: auto;
+  padding: 1.4rem 4vw 1.6rem;
   border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: 1.4fr 1fr auto;
-  gap: 1.5rem;
   color: var(--muted-foreground);
 }
+.foot p { margin: 0; }
 .shell.chat-mode {
   height: 100dvh;
   overflow: hidden;
@@ -192,16 +165,6 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: var(--font-semibold)
 }
 .shell.home-mode .page { margin-top: -4.7rem; }
 .shell.home-mode .hero { min-height: 100vh; }
-.logo-mini {
-  margin: 0 0 .4rem;
-  color: var(--foreground);
-  font: var(--font-semibold) 1.3rem / 1 var(--font-display);
-}
-.foot-links { display: grid; gap: .4rem; }
-.foot-links a { text-decoration: none; }
-.foot-links a:hover { color: var(--primary); }
-.foot-note { margin: 0; align-self: end; letter-spacing: .12em; text-transform: uppercase; font-size: .7rem; }
-
 [data-reveal] {
   opacity: 0;
   transform: translateY(22px);
@@ -212,14 +175,11 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: var(--font-semibold)
 @media (max-width: 860px) {
   .top { grid-template-columns: auto 1fr auto; }
   .logo { order: 1; }
-  .logo small { letter-spacing: .12em; }
   .who {
     order: 2;
     justify-self: end;
   }
   .burger { display: block; order: 3; align-self: center; }
-  .lamp-chip { display: none; }
-  .top-cta { display: none; }
   .nav { display: none; order: 4; }
   .top.open .nav {
     display: grid;
@@ -228,7 +188,6 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: var(--font-semibold)
   }
   .top.open .nav a { min-height: 2.8rem; }
   .top.open .nav a.on::after { left: 0; right: auto; width: 2.4rem; }
-  .foot { grid-template-columns: 1fr; }
   .rail {
     border-right: 0;
     border-bottom: 1px solid var(--border);

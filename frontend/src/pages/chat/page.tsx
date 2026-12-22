@@ -14,7 +14,6 @@ function ChatPage() {
       <ChatRail
         list={chat.list}
         picked={chat.picked}
-        note={chat.note}
         onNew={chat.openNew}
         onPick={chat.pick}
       />
@@ -28,7 +27,7 @@ function ChatPage() {
         flash={chat.flash}
         draft={chat.draft}
         emptyTitle="Ask anything."
-        emptyText="The reply stays in this room. Press Enter to send."
+        emptyText="Write a line and wait for the reply."
         placeholder="Message Lantern"
         onDraft={chat.onDraft}
         onKey={chat.onKey}

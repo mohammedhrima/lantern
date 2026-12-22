@@ -9,3 +9,4 @@ dep orm 0.0.1 https://github.com/uranest/orm 3179eac
 dep test 0.0.1 https://github.com/uranest/test 54b323d
 dep mongo 0.0.1 https://github.com/uranest/mongo 6b04c22
 dep ai 0.0.1 https://github.com/uranest/ai 170d730
+dep docker 0.0.1 https://github.com/uranest/docker d988c7d

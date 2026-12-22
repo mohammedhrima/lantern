@@ -2,7 +2,7 @@ import { State, getCurrentRoute, onNavigate } from "ura";
 import { useQuery } from "@/services/query.js";
 import api from "@/services/api.js";
 import { active, currentToken } from "@/services/session.js";
-import type { Health, Me } from "@/services/types.js";
+import type { Me } from "@/services/types.js";
 
 export function paintChrome() {
   const top = document.querySelector(".top");
@@ -51,11 +51,8 @@ export function useLayout() {
   const me = useQuery<Me>("me", () =>
     token ? api.get<Me>("/api/auth/me") : Promise.resolve(undefined as unknown as Me),
   );
-  const health = useQuery<Health>("health", () => api.get<Health>("/api/health"));
   const [menu, setMenu] = State(false);
   const signed = !!token;
-  const volumes = health.data?.volumes || 0;
-  const chip = health.data?.status === "ok" ? `${volumes} volumes · lamp on` : "lamp warming";
 
   onNavigate(() => setMenu(false));
 
@@ -63,15 +60,11 @@ export function useLayout() {
     path,
     signed,
     email: me.data?.email || "",
-    chip,
     menu: menu(),
     homeMode: path === "/" || path === "/home",
     chatMode: path === "/chat",
-    homeOn: active("/"),
     chatOn: active("/chat"),
     shelfOn: active("/shelf"),
-    lampOn: active("/lamp"),
-    accountOn: active("/account") || active("/login") || active("/signup"),
     toggleMenu: () => setMenu(!menu()),
   };
 }
