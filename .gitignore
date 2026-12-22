@@ -17,3 +17,5 @@ frontend/package-lock.json
 main
 native/*.so
 native/*.so.*
+
+.cursor/

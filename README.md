@@ -69,3 +69,5 @@ make run
 - [uranest/ai](https://github.com/uranest/ai)
 - [uranest/http](https://github.com/uranest/http)
 - [uranest/json](https://github.com/uranest/json)
+- [uranest.github.io/website](https://uranest.github.io/website)
+- [github.com/uranest](https://github.com/uranest)
