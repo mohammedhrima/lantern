@@ -1,106 +1,109 @@
+type Req = Http::Request
+type Res = Http::Response
+
 fn routes() Http:
     app Http
 
-    app.get("/api/marks", req &Http::Request) Http::Response:
+    app.get("/api/marks", req &Req) Res:
         rows Array<Mark> = match listMarks(viewerId(req)):
                            case fail(e):
                                fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                               return Http::Response::internalError().reply(&fail)
+                               return Res::internalError().reply(&fail)
                            case pending():
                                fail Http::JsonReply = Http::JsonReply::fail("pending")
-                               return Http::Response::internalError().reply(&fail)
+                               return Res::internalError().reply(&fail)
                            case ok(got): got
-        return Http::Response::ok().json(jsonList<Mark>(rows))
+        return Res::ok().json(jsonList<Mark>(rows))
 
     app.docList<Mark>("/api/marks")
 
-    app.get("/api/marks/:id", req &Http::Request) Http::Response:
+    app.get("/api/marks/:id", req &Req) Res:
         id i32 = req.param("id").to<i32>()
         row Mark = match findMark(viewerId(req), id):
                    case fail(e):
                        fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                       return Http::Response::notFound().reply(&fail)
+                       return Res::notFound().reply(&fail)
                    case pending():
                        fail Http::JsonReply = Http::JsonReply::fail("pending")
-                       return Http::Response::internalError().reply(&fail)
+                       return Res::internalError().reply(&fail)
                    case ok(got): got
-        return Http::Response::ok().json(row.json())
+        return Res::ok().json(row.json())
 
     empty Json = Json::object()
     sample Mark
     app.doc("GET", "/api/marks/:id", "", "Mark", empty, sample.json())
 
-    app.post("/api/marks", req &Http::Request) Http::Response:
+    app.post("/api/marks", req &Req) Res:
         user User = match auth::currentUser(req):
                     case fail(_): return deny()
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
         doc Json = match req.doc():
                    case fail(e):
                        fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                       return Http::Response::badRequest().reply(&fail)
+                       return Res::badRequest().reply(&fail)
                    case pending():
                        fail Http::JsonReply = Http::JsonReply::fail("pending")
-                       return Http::Response::internalError().reply(&fail)
+                       return Res::internalError().reply(&fail)
                    case ok(got): got
         body Mark = Mark::fromJson(doc)
         if body.label.trim().size == 0:
             fail Http::JsonReply = Http::JsonReply::fail("need a title")
-            return Http::Response::badRequest().reply(&fail)
+            return Res::badRequest().reply(&fail)
         match Mark::add(user.id, body.chatId, body.messageId, body.label, body.quote):
             case fail(e):
                 fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                return Http::Response::internalError().reply(&fail)
+                return Res::internalError().reply(&fail)
             case pending():
                 fail Http::JsonReply = Http::JsonReply::fail("pending")
-                return Http::Response::internalError().reply(&fail)
+                return Res::internalError().reply(&fail)
             case ok():
         made Mark = match lastMark():
                     case fail(e):
                         fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
-        return Http::Response::ok().json(made.json())
+        return Res::ok().json(made.json())
 
     app.doc("POST", "/api/marks", "Mark", "Mark", sample.json(), sample.json())
 
-    app.delete("/api/marks/:id", req &Http::Request) Http::Response:
+    app.delete("/api/marks/:id", req &Req) Res:
         user User = match auth::currentUser(req):
                     case fail(_): return deny()
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
         id i32 = req.param("id").to<i32>()
         row Mark = match findMark(user.id, id):
                    case fail(e):
                        fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                       return Http::Response::notFound().reply(&fail)
+                       return Res::notFound().reply(&fail)
                    case pending():
                        fail Http::JsonReply = Http::JsonReply::fail("pending")
-                       return Http::Response::internalError().reply(&fail)
+                       return Res::internalError().reply(&fail)
                    case ok(got): got
         if row.userId != user.id:
             fail Http::JsonReply = Http::JsonReply::fail("house rows stay")
-            return Http::Response::badRequest().reply(&fail)
+            return Res::badRequest().reply(&fail)
         cut Json = Json::object()
         cut.put("id", Json::num(id as i64))
         cut.put("userId", Json::num(user.id as i64))
         match mongoDb.drop("marks", cut):
             case fail(e):
                 fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                return Http::Response::internalError().reply(&fail)
+                return Res::internalError().reply(&fail)
             case pending():
                 fail Http::JsonReply = Http::JsonReply::fail("pending")
-                return Http::Response::internalError().reply(&fail)
+                return Res::internalError().reply(&fail)
             case ok():
         ok Http::JsonReply = Http::JsonReply::ok()
-        return Http::Response::ok().reply(&ok)
+        return Res::ok().reply(&ok)
 
     okDoc Json = Json::object()
     okDoc.put("ok", Json::flag(True))

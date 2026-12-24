@@ -1,3 +1,6 @@
+type Req = Http::Request
+type Res = Http::Response
+
 fn lastLamp() Promise<Lamp>:
     rows Array<Lamp> = match Lamp::all():
                        case fail(e):   return Promise::fail(e)
@@ -7,7 +10,7 @@ fn lastLamp() Promise<Lamp>:
         return Promise::fail("no lamp\n")
     return Promise::ok(rows[rows.size - 1])
 
-fn viewerId(req &Http::Request) i32:
+fn viewerId(req &Req) i32:
     match auth::currentUser(req):
         case ok(user):
             return user.id
